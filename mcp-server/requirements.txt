@@ -1,0 +1,5 @@
+mstrio-py==11.6.11.101
+duckdb>=1.1
+mcp>=1.9,<2
+pyjwt[crypto]>=2.8
+uvicorn>=0.30

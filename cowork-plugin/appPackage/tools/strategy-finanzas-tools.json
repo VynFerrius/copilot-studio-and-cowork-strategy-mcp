@@ -1,0 +1,165 @@
+{
+ "tools": [
+  {
+   "name": "listar_modelos",
+   "description": "Lista los modelos/cubos certificados de Strategy disponibles como tablas SQL, con su descripción y número de filas. Llamar primero si no conoces las tablas.",
+   "inputSchema": {
+    "properties": {},
+    "title": "listar_modelosArguments",
+    "type": "object"
+   }
+  },
+  {
+   "name": "obtener_semantica",
+   "description": "Devuelve las columnas y tipos de una tabla (ver listar_modelos). Úsalo antes de escribir SQL para usar los nombres exactos de columna.",
+   "inputSchema": {
+    "properties": {
+     "tabla": {
+      "title": "Tabla",
+      "type": "string"
+     }
+    },
+    "required": [
+     "tabla"
+    ],
+    "title": "obtener_semanticaArguments",
+    "type": "object"
+   }
+  },
+  {
+   "name": "consultar_sql",
+   "description": "Ejecuta una consulta SQL SELECT de solo lectura sobre las tablas de Strategy y devuelve una tabla Markdown (máx. 200 filas). Importes en millones de euros. Ejemplo: SELECT unidad_de_negocio, sum(ingresos_real) FROM pyg_mensual WHERE ano = 2026 GROUP BY 1.",
+   "inputSchema": {
+    "properties": {
+     "sql": {
+      "title": "Sql",
+      "type": "string"
+     }
+    },
+    "required": [
+     "sql"
+    ],
+    "title": "consultar_sqlArguments",
+    "type": "object"
+   }
+  },
+  {
+   "name": "resumen_pyg",
+   "description": "Cuenta de resultados acumulada (enero..mes_hasta) real vs presupuesto: ingresos, EBITDA, desviaciones en M€ y % y margen EBITDA. Sin unidad: por unidad de negocio; con unidad_de_negocio: desglose por región.",
+   "inputSchema": {
+    "properties": {
+     "ano": {
+      "default": 2026,
+      "title": "Ano",
+      "type": "integer"
+     },
+     "mes_hasta": {
+      "default": 11,
+      "title": "Mes Hasta",
+      "type": "integer"
+     },
+     "unidad_de_negocio": {
+      "default": "",
+      "title": "Unidad De Negocio",
+      "type": "string"
+     }
+    },
+    "title": "resumen_pygArguments",
+    "type": "object"
+   }
+  },
+  {
+   "name": "proyectos_en_riesgo",
+   "description": "Proyectos en riesgo según la política (erosión de margen > 4 p.p. o pérdida esperada), ordenados por impacto en M€.",
+   "inputSchema": {
+    "properties": {
+     "top": {
+      "default": 10,
+      "title": "Top",
+      "type": "integer"
+     },
+     "unidad_de_negocio": {
+      "default": "",
+      "title": "Unidad De Negocio",
+      "type": "string"
+     }
+    },
+    "title": "proyectos_en_riesgoArguments",
+    "type": "object"
+   }
+  },
+  {
+   "name": "antiguedad_cobros",
+   "description": "Cuentas por cobrar a 30/11/2026 por tramo de antigüedad y top 10 clientes con saldo vencido > 90 días.",
+   "inputSchema": {
+    "properties": {},
+    "title": "antiguedad_cobrosArguments",
+    "type": "object"
+   }
+  },
+  {
+   "name": "posicion_tesoreria",
+   "description": "Último saldo de caja por sociedad, flujo neto de los últimos 30 días, línea de crédito dispuesta y liquidez disponible (caja + crédito no dispuesto).",
+   "inputSchema": {
+    "properties": {},
+    "title": "posicion_tesoreriaArguments",
+    "type": "object"
+   }
+  },
+  {
+   "name": "resumen_pipeline",
+   "description": "Pipeline comercial abierto: importe total y ponderado por unidad (o por etapa si se indica unidad) y por trimestre de cierre, más las 10 mayores oportunidades.",
+   "inputSchema": {
+    "properties": {
+     "unidad_de_negocio": {
+      "default": "",
+      "title": "Unidad De Negocio",
+      "type": "string"
+     }
+    },
+    "title": "resumen_pipelineArguments",
+    "type": "object"
+   }
+  },
+  {
+   "name": "desviacion_gastos_estructura",
+   "description": "Gastos de estructura acumulados real vs presupuesto por concepto y top 10 centros de coste con mayor sobrecoste.",
+   "inputSchema": {
+    "properties": {
+     "ano": {
+      "default": 2026,
+      "title": "Ano",
+      "type": "integer"
+     },
+     "mes_hasta": {
+      "default": 11,
+      "title": "Mes Hasta",
+      "type": "integer"
+     }
+    },
+    "title": "desviacion_gastos_estructuraArguments",
+    "type": "object"
+   }
+  },
+  {
+   "name": "productividad_plantilla",
+   "description": "Plantilla (FTE), utilización %, altas, bajas y coste de personal por unidad de negocio en un mes, comparado con el mismo mes del año anterior.",
+   "inputSchema": {
+    "properties": {
+     "ano": {
+      "default": 2026,
+      "title": "Ano",
+      "type": "integer"
+     },
+     "mes": {
+      "default": 11,
+      "title": "Mes",
+      "type": "integer"
+     }
+    },
+    "title": "productividad_plantillaArguments",
+    "type": "object"
+   }
+  }
+ ]
+}

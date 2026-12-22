@@ -1,0 +1,11 @@
+node_modules/
+__pycache__/
+*.pyc
+.env
+env/.env.dev
+env/.env.*.user
+appPackage/build/
+ui/app.bundle.js
+ui/panel.html
+data/csv/
+*.zip

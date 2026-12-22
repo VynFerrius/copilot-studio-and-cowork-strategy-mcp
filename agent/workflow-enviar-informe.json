@@ -1,0 +1,64 @@
+{
+  "displayName": "Enviar informe financiero",
+  "nota": "Workflow de Copilot Studio (trigger Skills) invocable por el agente. Sustituye <...> por los valores de tu conexión de Office 365 Outlook.",
+  "connections": {
+    "shared_office365": {
+      "api": { "name": "shared_office365" },
+      "connectionName": "<id de la conexión de Office 365 Outlook>",
+      "connection": { "connectionReferenceLogicalName": "<referencia de conexión>" }
+    }
+  },
+  "definition": {
+    "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+      "$authentication": { "defaultValue": {}, "type": "SecureObject" },
+      "$connections": { "defaultValue": {}, "type": "Object" }
+    },
+    "triggers": {
+      "manual": {
+        "type": "Request",
+        "kind": "Skills",
+        "inputs": {
+          "schema": {
+            "type": "object",
+            "properties": {
+              "destinatarios": { "type": "string", "description": "Direcciones de correo separadas por punto y coma, confirmadas por el usuario." },
+              "asunto": { "type": "string", "description": "Asunto del correo." },
+              "cuerpo_html": { "type": "string", "description": "Cuerpo del informe en HTML simple apto para email." },
+              "importancia": { "type": "string", "enum": ["Low", "Normal", "High"], "description": "High solo para alertas críticas." }
+            },
+            "required": ["destinatarios", "asunto", "cuerpo_html", "importancia"]
+          }
+        }
+      }
+    },
+    "actions": {
+      "Enviar_Informe": {
+        "type": "OpenApiConnection",
+        "inputs": {
+          "host": { "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365", "connectionName": "shared_office365", "operationId": "SendEmailV2" },
+          "parameters": {
+            "emailMessage/To": "@triggerBody()?['destinatarios']",
+            "emailMessage/Subject": "@concat('[Finanzas] ', triggerBody()?['asunto'])",
+            "emailMessage/Body": "@concat(triggerBody()?['cuerpo_html'], '<hr/><p style=\"font-family:Segoe UI,Arial;font-size:11px;color:#777\">Generado por el agente a partir de Strategy.</p>')",
+            "emailMessage/Importance": "@triggerBody()?['importancia']"
+          }
+        },
+        "runAfter": {},
+        "metadata": { "nodeId": "Enviar_Informe" }
+      },
+      "Responder_Agente": {
+        "type": "Response",
+        "kind": "Skills",
+        "inputs": {
+          "statusCode": 200,
+          "schema": { "type": "object", "properties": { "resultado": { "type": "string" }, "enviado_a": { "type": "string" } }, "required": ["resultado", "enviado_a"] },
+          "body": { "resultado": "Correo enviado correctamente", "enviado_a": "@triggerBody()?['destinatarios']" }
+        },
+        "runAfter": { "Enviar_Informe": ["Succeeded"] },
+        "metadata": { "nodeId": "Responder_Agente" }
+      }
+    }
+  }
+}

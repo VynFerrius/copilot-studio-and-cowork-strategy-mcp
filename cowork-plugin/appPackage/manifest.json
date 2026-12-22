@@ -1,0 +1,54 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.28/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.28",
+  "version": "1.0.0",
+  "id": "${{TEAMS_APP_ID}}",
+  "developer": {
+    "name": "Strategy Finanzas Demo",
+    "websiteUrl": "https://www.microsoft.com",
+    "privacyUrl": "https://privacy.microsoft.com",
+    "termsOfUseUrl": "https://www.microsoft.com/legal/terms-of-use"
+  },
+  "name": {
+    "short": "Strategy Finanzas",
+    "full": "Strategy · Finanzas de gestión (demo)"
+  },
+  "description": {
+    "short": "PyG, proyectos, tesorería, cobros y pipeline desde Strategy.",
+    "full": "Consulta en directo los cubos certificados de Strategy (datos ficticios de demostración): cuenta de resultados real vs presupuesto, rentabilidad y seguimiento de proyectos, tesorería diaria, cuentas por cobrar y pagar, gastos de estructura, plantilla y pipeline comercial. Incluye skills para analizar desviaciones con la política de control presupuestario, preparar el informe de cierre para el CFO, revisar proyectos en riesgo, liquidez y cobros, y redactar alertas."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#FA6610",
+  "agentSkills": [
+    { "folder": "skills/analisis-desviaciones" },
+    { "folder": "skills/informe-cierre-mensual" },
+    { "folder": "skills/rentabilidad-proyectos" },
+    { "folder": "skills/tesoreria-circulante" },
+    { "folder": "skills/pipeline-y-plantilla" },
+    { "folder": "skills/envio-informes-financieros" }
+  ],
+  "agentConnectors": [
+    {
+      "id": "strategy-finanzas",
+      "displayName": "Strategy · Finanzas de gestión",
+      "description": "Cubos certificados de Strategy (solo lectura): PyG por unidad, región, país y sociedad; proyectos y su seguimiento mensual; clientes; cobros y pagos; tesorería diaria; gastos de estructura; plantilla y pipeline comercial. Herramientas de resumen y consulta SQL.",
+      "toolSource": {
+        "remoteMcpServer": {
+          "mcpServerUrl": "${{STRATEGY_MCP_URL}}",
+          "mcpToolDescription": {
+            "file": "tools/strategy-finanzas-tools.json"
+          },
+          "authorization": {
+            "type": "OAuthPluginVault",
+            "referenceId": "${{STRATEGY_SSO_CONFIG_ID}}"
+          }
+        }
+      }
+    }
+  ]
+}
+
+
