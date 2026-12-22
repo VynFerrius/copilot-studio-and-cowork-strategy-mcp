@@ -7,7 +7,7 @@ Autenticación: cabecera x-api-key (Copilot Studio) o token delegado de Microsof
 """
 import os, re, time, threading, contextvars
 import duckdb, jwt
-import panels, actions
+import panels, actions, native
 from jwt import PyJWKClient
 from mcp.server.fastmcp import FastMCP
 from mcp.server.transport_security import TransportSecuritySettings
@@ -81,8 +81,11 @@ def _load():
             ids = {o["name"]: o["id"] for o in conn.get(f"{conn.base_url}/api/folders/{CUBE_FOLDER_ID}").json() if o.get("type") == 3}
             db = duckdb.connect(":memory:")
             meta = {}
+            project = getattr(conn, "project_name", None) or "Strategy"
+            db.execute(f'CREATE SCHEMA IF NOT EXISTS "{project}"')
             for table, cube_name in CUBES.items():
                 df = SuperCube(conn, id=ids[cube_name]).to_dataframe()
+                originals = list(df.columns)
                 df.columns = [_snake(c) for c in df.columns]
                 for c in df.columns:
                     if c.startswith("fecha"):
@@ -92,8 +95,12 @@ def _load():
                 db.register(f"_{table}", df)
                 db.execute(f"CREATE OR REPLACE TABLE {table} AS SELECT * FROM _{table}")
                 db.unregister(f"_{table}")
-                meta[table] = {"cubo": cube_name, "filas": len(df),
-                               "columnas": [(c, str(t)) for c, t in zip(df.columns, df.dtypes)]}
+                # Vista con los nombres de Mosaic (proyecto.modelo y columnas en minúsculas) para las herramientas nativas.
+                cols = ", ".join(f'{s} AS "{o.lower()}"' for s, o in zip(df.columns, originals))
+                db.execute(f'CREATE OR REPLACE VIEW "{project}"."{cube_name}" AS SELECT {cols} FROM {table}')
+                meta[table] = {"cubo": cube_name, "filas": len(df), "proyecto": project,
+                               "columnas": [(c, str(t)) for c, t in zip(df.columns, df.dtypes)],
+                               "nativas": [(o.lower(), str(t)) for o, t in zip(originals, df.dtypes)]}
             _state.update(db=db, meta=meta, loaded=time.time())
             return db
         finally:
@@ -253,6 +260,7 @@ def productividad_plantilla(ano: int = 2026, mes: int = 11) -> str:
 _jwks = PyJWKClient(f"https://login.microsoftonline.com/{TENANT_ID}/discovery/v2.0/keys") if TENANT_ID else None
 
 panels.register(mcp, _load)
+native.register(mcp, _load, _state, _md, DESC)
 _principal = contextvars.ContextVar("principal", default="Agente Copilot Studio (clave de API)")
 
 
@@ -315,3 +323,4 @@ app.add_middleware(Auth)
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", "8000")))
+

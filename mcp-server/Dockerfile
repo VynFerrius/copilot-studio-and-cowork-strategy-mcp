@@ -11,7 +11,7 @@ FROM python:3.12-slim
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-COPY server.py panels.py actions.py ./
+COPY server.py panels.py actions.py native.py ./
 COPY --from=ui /ui/panel.html ui/panel.html
 ENV PORT=8000
 EXPOSE 8000

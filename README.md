@@ -24,7 +24,7 @@ flowchart LR
 | Pieza | Contenido |
 |---|---|
 | **Datos en Strategy** | 11 cubos certificados (≈37.000 filas, ene-2024 a nov-2026): PyG por unidad, región, país y sociedad; clientes; 420 proyectos y su seguimiento mensual; cuentas por cobrar y por pagar; tesorería diaria; gastos de estructura; plantilla; pipeline comercial. Generador y cargador en [`data/`](data). |
-| **Servidor MCP** ([`mcp-server/`](mcp-server)) | Python. Lee los cubos con la API REST de Strategy (mstrio-py), los expone como SQL (DuckDB) y publica 20 herramientas: consulta y SQL, 6 resúmenes financieros, **6 paneles MCP Apps** y **4 acciones de escritura** con confirmación. Autenticación por clave de API (Copilot Studio) o token de Entra ID (Cowork). |
+| **Servidor MCP** ([`mcp-server/`](mcp-server)) | Python. Lee los cubos con la API REST de Strategy (mstrio-py), los expone como SQL (DuckDB) y publica 24 herramientas: **las 4 del Mosaic MCP nativo de Strategy** (`get_projects`, `get_models`, `get_semantics`, `query`, mismos nombres y formato), consulta y SQL, 6 resúmenes financieros, **6 paneles MCP Apps** y **4 acciones de escritura** con confirmación. Autenticación por clave de API (Copilot Studio) o token de Entra ID (Cowork). |
 | **Paneles** ([`mcp-server/ui/`](mcp-server/ui)) | Resumen del grupo, unidad de negocio (puente de EBITDA), proyectos en riesgo (mapa de burbujas), ficha de proyecto, tesorería y cobros, pipeline. KPIs, gráficas SVG, pestañas y botones que continúan la conversación. |
 | **Agente** ([`agent/`](agent)) | Instrucciones con modo mixto (panel / texto breve / documento), 6 skills de negocio y el workflow de correo. |
 | **Plugin de Cowork** ([`cowork-plugin/`](cowork-plugin)) | Manifiesto v1.28 con conector MCP (`OAuthPluginVault`) y las mismas 6 skills. |
@@ -36,7 +36,7 @@ Strategy publica dos MCP nativos (**Mosaic MCP** para consultas SQL de solo lect
 - aporta **paneles visuales**, **cálculos financieros** alineados con la política (semáforos, puente de EBITDA, erosión de margen) y **acciones de escritura**, que el nativo no tiene;
 - algunos entornos (por ejemplo, trials compartidos) no permiten dar de alta las URL de retorno de OAuth de Copilot Studio y Microsoft 365.
 
-En producción lo recomendable es **combinar los dos**: el nativo para consultas gobernadas y este para paneles y acciones.
+Para que el cambio sea transparente, este MCP **replica las herramientas del Mosaic MCP nativo** (mismos nombres, parámetros y formato de respuesta). En producción se puede apuntar el agente al nativo para las consultas y mantener este para paneles y acciones.
 
 ---
 
@@ -143,3 +143,4 @@ mcp-server/       servidor MCP (Python) y panel MCP Apps (ui/)
 ```
 
 > Demo con fines ilustrativos. No contiene datos reales ni credenciales.
+
